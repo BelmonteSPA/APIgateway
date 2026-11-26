@@ -60,7 +60,36 @@ public class ReglasAcceso {
             regla("GET", "/api/v1/viajes/conductor/**", ADMIN, CONDUCTOR),
             regla("PATCH", "/api/v1/viajes/{id:[0-9]+}/iniciar", ADMIN, CONDUCTOR),
             regla("PATCH", "/api/v1/viajes/{id:[0-9]+}/finalizar", ADMIN, CONDUCTOR),
-            regla(null, "/api/v1/viajes/**", ADMIN)
+            regla(null, "/api/v1/viajes/**", ADMIN),
+
+            //ms-notificaciones: cada usuario consulta y marca su bandeja; crear, listar y borrar es del administrador
+            //(los microservicios se llaman entre si directo, sin pasar por el gateway)
+            regla("GET", "/api/v1/notificaciones/destinatario/**", ADMIN, PASAJERO, CONDUCTOR),
+            regla("PATCH", "/api/v1/notificaciones/destinatario/**", ADMIN, PASAJERO, CONDUCTOR),
+            regla("GET", "/api/v1/notificaciones/{id:[0-9]+}", ADMIN, PASAJERO, CONDUCTOR),
+            regla("PATCH", "/api/v1/notificaciones/{id:[0-9]+}/leida", ADMIN, PASAJERO, CONDUCTOR),
+            regla(null, "/api/v1/notificaciones/**", ADMIN),
+
+            //ms-vehiculos: el pasajero verifica el QR, el conductor ve su vehiculo; el resto es del administrador
+            regla("GET", "/api/v1/vehiculos/qr", ADMIN, PASAJERO, CONDUCTOR),
+            regla("GET", "/api/v1/vehiculos/conductor/{id:[0-9]+}", ADMIN, CONDUCTOR),
+            regla(null, "/api/v1/vehiculos/**", ADMIN),
+
+            //ms-reclamos: el pasajero crea, consulta y retira sus reclamos; el administrador los gestiona
+            regla("POST", "/api/v1/reclamos", ADMIN, PASAJERO),
+            regla("GET", "/api/v1/reclamos/pasajero/{id:[0-9]+}", ADMIN, PASAJERO),
+            regla("DELETE", "/api/v1/reclamos/{id:[0-9]+}", ADMIN, PASAJERO),
+            regla(null, "/api/v1/reclamos/**", ADMIN),
+
+            //ms-resena: el pasajero evalua al conductor; todos pueden ver el promedio
+            regla("POST", "/api/v1/resenas", ADMIN, PASAJERO),
+            regla("GET", "/api/v1/resenas/evaluado/{id:[0-9]+}/promedio", ADMIN, PASAJERO, CONDUCTOR),
+            regla(null, "/api/v1/resenas/**", ADMIN),
+
+            //ms-geolocalizacion: el conductor informa su ubicacion; todos pueden buscar conductores cercanos
+            regla("POST", "/api/v1/ubicaciones", ADMIN, CONDUCTOR),
+            regla("GET", "/api/v1/ubicaciones/cercanos", ADMIN, PASAJERO, CONDUCTOR),
+            regla(null, "/api/v1/ubicaciones/**", ADMIN)
     );
 
     public boolean esPublica(String metodo, String ruta) {
